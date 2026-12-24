@@ -11,6 +11,7 @@
 !site/app/*.css
 !site/public/
 !site/public/robots.txt
+!site/public/privacy.html
 !site/public/.nojekyll
 !site/public/assets/
 !site/public/assets/images/

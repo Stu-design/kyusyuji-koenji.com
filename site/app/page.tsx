@@ -5,13 +5,13 @@ import Water from "./Water";
 
 const images = `${process.env.PAGES_BASE_PATH ?? ""}/assets/images`;
 
-function Phone({ position }: { position: "header" | "contact" | "mobile" }) {
+function Phone() {
   const number = "080-2597-4277";
   const [prefix, middle, last] = number.split("-");
   return (
     <a
-      className={`${position}-phone phone-number`}
-      data-phone-position={position}
+      className="phone-number"
+      data-phone-position="fixed_bar"
       href={`tel:${number.replaceAll("-", "")}`}
       aria-label={`電話 ${number}`}
     >
@@ -27,9 +27,6 @@ function Phone({ position }: { position: "header" | "contact" | "mobile" }) {
 function Hero() {
   return (
     <section className="hero" id="hero" aria-labelledby="shop-name">
-      <header className="hero-header">
-        <Phone position="header" />
-      </header>
       <Water />
       <div className="hero-center">
         <h1 id="shop-name" className="shop-name">
@@ -101,9 +98,9 @@ function About() {
       <div className="about-content">
         <p className="eyebrow">四季の家庭料理</p>
         <h2 id="about-title">
-          なじみの味に、
+          <span>なじみの味に、</span>
           <br />
-          心ほどける。
+          <span>心ほどける。</span>
         </h2>
         <p>
           別府の名物と、日々の家庭料理。
@@ -134,9 +131,9 @@ function Menu() {
       <div className="section-heading">
         <p className="eyebrow">お料理</p>
         <h2 id="menu-title">
-          別府の名物と、
+          <span>別府の名物と、</span>
           <br />
-          季節の惣菜。
+          <span>季節の惣菜。</span>
         </h2>
       </div>
       <article className="dish-feature toriten-layout" id="toriten">
@@ -205,9 +202,9 @@ function Space() {
       <div className="section-container space-layout">
         <div className="space-copy">
           <h2 id="space-title">
-            暖簾の先に、
+            <span>暖簾の先に、</span>
             <br />
-            いつもの九州路。
+            <span>いつもの九州路。</span>
           </h2>
           <p>
             提灯の灯りと、店名を染めた暖簾。
@@ -336,21 +333,15 @@ export default function Home() {
         <Info />
       </main>
 
-      <footer className="contact" id="contact" aria-labelledby="contact-title">
-        <div className="contact-main">
-          <h2 id="contact-title">お問い合わせ</h2>
-          <Phone position="contact" />
-          <p className="contact-name">四季の家庭料理 九州路</p>
-        </div>
-        <details className="analytics-note">
-          <summary>アクセス解析について</summary>
-          <p>当サイトでは、サイトの改善のため、Google アナリティクスを利用しています。Google は Cookie を使い、閲覧ページや参照元、電話ボタンのクリックなどを収集します。通話内容は取得しません。</p>
-          <p><a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google によるデータの利用</a> ／ <a href="https://tools.google.com/dlpage/gaoptout?hl=ja">計測を無効にする方法</a></p>
-        </details>
-        <p className="copyright">© 九州路</p>
+      <footer className="contact" id="contact">
+        <p className="contact-name">四季の家庭料理 九州路</p>
+        <p className="copyright">
+          © 九州路
+          <a href="/privacy.html">プライバシーポリシー</a>
+        </p>
       </footer>
 
-      <Phone position="mobile" />
+      <Phone />
       <ScrollReveal />
     </>
   );

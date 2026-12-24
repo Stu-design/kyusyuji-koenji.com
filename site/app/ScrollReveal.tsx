@@ -3,23 +3,19 @@
 import { useEffect } from "react";
 
 const selector = [
+  "#prologue-title",
   ".prologue > p",
-  ".about-photo",
+  "main figure",
   ".about-content > *",
   ".section-heading > *",
-  ".toriten-photo",
   ".dish-copy > *",
+  ".text-dish",
   ".text-dish > *",
   ".secondary-copy > *",
-  ".deli > figure",
   ".space-copy > *",
-  ".space-photo",
   ".info-copy > .eyebrow",
   ".info-copy > h2",
-  ".info-copy > dl",
-  ".access-map",
-  ".exterior-photo",
-  ".contact-main",
+  ".info dl > div",
 ].join(",");
 
 export default function ScrollReveal() {
@@ -27,64 +23,35 @@ export default function ScrollReveal() {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches || !("IntersectionObserver" in window)) return;
 
-    const reveal = (element: Element) => {
-      element.classList.add("is-revealed");
-      observer.unobserve(element);
-    };
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) reveal(entry.target);
+    // Wait until the entrance clears the fixed phone link.
+    const inset = Math.min(96, Math.round(window.innerHeight * 0.12));
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        target.classList.remove("is-pending");
+        if (boundingClientRect.top > 0 && !target.matches(":focus-within")) {
+          target.classList.add("is-revealed");
         }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" },
-    );
-
-    const elements = document.querySelectorAll<HTMLElement>(
-      selector + ", #prologue-title",
-    );
-    elements.forEach((element) => {
-      // Keep content above a restored scroll position or anchor readable.
-      if (element.getBoundingClientRect().bottom < 0) return;
-      if (element.id === "prologue-title") {
-        element.classList.add("verse-reveal");
-      } else {
-        const siblings = Array.from(element.parentElement!.children).filter(
-          (e) => e.matches(selector),
-        );
-        element.style.setProperty(
-          "--reveal-delay",
-          `${Math.min(siblings.indexOf(element), 3) * 100}ms`,
-        );
-        element.classList.add("scroll-reveal");
       }
-      observer.observe(element);
-    });
+    }, { rootMargin: `0px 0px -${inset}px` });
 
-    function onFocus(event: FocusEvent) {
-      if (event.target instanceof Element) {
-        const parent = event.target.closest(".scroll-reveal");
-        if (parent) reveal(parent);
+    // Leave content at a restored scroll position or a direct link alone.
+    const elements = document.querySelectorAll(selector);
+    for (const element of elements) {
+      if (element.getBoundingClientRect().top >= window.innerHeight) {
+        element.classList.add("is-pending");
+        observer.observe(element);
       }
     }
-    function showAll() {
+    function stop() {
       observer.disconnect();
-      elements.forEach((element) => {
-        element.classList.remove(
-          "scroll-reveal",
-          "verse-reveal",
-          "is-revealed",
-        );
-        element.style.removeProperty("--reveal-delay");
-      });
+      elements.forEach((element) => element.classList.remove("is-pending", "is-revealed"));
     }
-
-    document.addEventListener("focusin", onFocus);
-    motion.addEventListener("change", showAll);
+    motion.addEventListener("change", stop);
     return () => {
-      document.removeEventListener("focusin", onFocus);
-      motion.removeEventListener("change", showAll);
-      showAll();
+      motion.removeEventListener("change", stop);
+      stop();
     };
   }, []);
   return null;

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./motion.css";
 
 const title = "四季の家庭料理 九州路｜新高円寺";
 const url = "https://kyusyuji-koenji.com/";
